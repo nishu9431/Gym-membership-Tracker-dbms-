@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if member else 'Add' }} Member – GymPro{% endblock %}
+{% block page_title %}{{ 'Edit Member' if member else 'New Member' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="form-card">
+      <h2 class="section-title mb-4">{{ 'Update Member Details' if member else 'Register New Member' }}</h2>
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ member.name if member else '' }}" placeholder="e.g. Arjun Sharma">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone *</label>
+            <input type="text" name="phone" class="form-control" required
+                   value="{{ member.phone if member else '' }}" placeholder="10-digit number">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control"
+                   value="{{ member.email if member else '' }}" placeholder="member@email.com">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" name="dob" class="form-control"
+                   value="{{ member.dob if member else '' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select name="gender" class="form-select">
+              <option value="">— Select —</option>
+              {% for val, label in [('M','Male'),('F','Female'),('O','Other')] %}
+              <option value="{{ val }}" {{ 'selected' if member and member.gender==val }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Join Date *</label>
+            <input type="date" name="join_date" class="form-control" required
+                   value="{{ member.join_date if member else '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Status *</label>
+            <select name="status" class="form-select" required>
+              {% for s in ['Active','Inactive','Expired'] %}
+              <option value="{{ s }}" {{ 'selected' if member and member.status==s or (not member and s=='Active') }}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Subscription Plan</label>
+            <select name="plan_id" class="form-select">
+              <option value="">— No Plan —</option>
+              {% for p in plans %}
+              <option value="{{ p.plan_id }}" {{ 'selected' if member and member.plan_id==p.plan_id }}>
+                {{ p.plan_name }} (₹{{ p.price }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label">Assigned Trainer</label>
+            <select name="trainer_id" class="form-select">
+              <option value="">— No Trainer —</option>
+              {% for t in trainers %}
+              <option value="{{ t.trainer_id }}" {{ 'selected' if member and member.trainer_id==t.trainer_id }}>
+                {{ t.name }} – {{ t.specialty }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; margin-top:24px;">
+          <button type="submit" class="btn-primary-custom">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ 'Update Member' if member else 'Add Member' }}
+          </button>
+          <a href="{{ url_for('members') }}" class="btn-sm-icon" style="padding:10px 20px;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

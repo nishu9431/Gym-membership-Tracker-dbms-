@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Enroll Member – GymPro{% endblock %}
+{% block page_title %}Enroll Member{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="form-card">
+      <h2 class="section-title mb-4">Enroll Member in Class</h2>
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Member (Active Only) *</label>
+            <select name="member_id" class="form-select" required>
+              <option value="">— Select Member —</option>
+              {% for m in members %}
+              <option value="{{ m.member_id }}">{{ m.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Class *</label>
+            <select name="class_id" class="form-select" required>
+              <option value="">— Select Class —</option>
+              {% for c in classes %}
+              <option value="{{ c.class_id }}">{{ c.class_name }} – {{ c.schedule }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Enrollment Date *</label>
+            <input type="date" name="enroll_date" class="form-control" required value="{{ today }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Initial Attendance</label>
+            <input type="number" name="attendance" class="form-control" min="0" value="0">
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button type="submit" class="btn-primary-custom"><i class="bi bi-check-circle-fill me-2"></i>Enroll</button>
+          <a href="{{ url_for('enrollments') }}" class="btn-sm-icon" style="padding:10px 20px;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

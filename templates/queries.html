@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}SQL Queries – GymPro{% endblock %}
+{% block page_title %}SQL Analytics{% endblock %}
+
+{% block content %}
+<p style="color:var(--muted);font-size:0.9rem;margin-bottom:24px;">
+  All 5 complex SQL queries from your DBMS project — executed live against the database.
+</p>
+
+<!-- QUERY 1 -->
+<div class="query-card">
+  <div class="query-card-header">
+    <span class="query-num">1</span>
+    <div>
+      <div class="query-title">Active Members — Plan & Trainer Directory</div>
+      <div class="query-desc">INNER JOIN across 3 tables · WHERE filter · ORDER BY</div>
+    </div>
+  </div>
+  <div style="padding:14px 20px;background:var(--dark);border-bottom:1px solid var(--border);">
+    <code style="font-size:0.75rem;color:#7dd3fc;white-space:pre-wrap;">SELECT m.member_id, m.name, m.phone, m.status, p.plan_name, p.price, t.name AS trainer, t.specialty
+FROM Member m
+INNER JOIN Plan p ON m.plan_id=p.plan_id
+INNER JOIN Trainer t ON m.trainer_id=t.trainer_id
+WHERE m.status='Active' ORDER BY m.join_date DESC;</code>
+  </div>
+  <div class="scrollable-table">
+    <table style="color:var(--text);width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">ID</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Member</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Phone</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Status</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Plan</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Fee</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Trainer</th>
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">Specialty</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in q1 %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 16px;font-size:0.82rem;color:var(--muted);">{{ r.member_id }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;font-weight:600;">{{ r.member_name }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;color:var(--muted);">{{ r.phone }}</td>
+          <td style="padding:10px 16px;"><span class="status-badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+          <td style="padding:10px 16px;font-size:0.82rem;">{{ r.plan_name }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;color:var(--primary);">₹{{ "{:,.0f}".format(r.plan_fee) }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;">{{ r.trainer_name }}</td>
+          <td style="padding:10px 16px;font-size:0.78rem;color:var(--muted);">{{ r.specialty }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- QUERY 2 -->
+<div class="query-card">
+  <div class="query-card-header">
+    <span class="query-num">2</span>
+    <div>
+      <div class="query-title">Revenue by Plan — GROUP BY + Aggregate Functions</div>
+      <div class="query-desc">SUM · AVG · MAX · COUNT(DISTINCT) · GROUP BY · ORDER BY</div>
+    </div>
+  </div>
+  <div style="padding:14px 20px;background:var(--dark);border-bottom:1px solid var(--border);">
+    <code style="font-size:0.75rem;color:#7dd3fc;white-space:pre-wrap;">SELECT p.plan_name, COUNT(DISTINCT m.member_id) AS total_members,
+       SUM(pay.amount) AS total_revenue, AVG(pay.amount) AS avg_payment
+FROM Plan p JOIN Member m ON p.plan_id=m.plan_id JOIN Payment pay ON m.member_id=pay.member_id
+WHERE pay.status='Completed' GROUP BY p.plan_id ORDER BY total_revenue DESC;</code>
+  </div>
+  <div class="scrollable-table">
+    <table style="color:var(--text);width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          {% for h in ['Plan','Members','Total Revenue','Avg Payment','Max Payment'] %}
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">{{ h }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in q2 %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 16px;font-weight:600;font-size:0.85rem;">{{ r.plan_name }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;text-align:center;">{{ r.total_members }}</td>
+          <td style="padding:10px 16px;font-family:'Bebas Neue';font-size:1.1rem;color:var(--primary);">₹{{ "{:,.0f}".format(r.total_revenue) }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;color:#2dd4bf;">₹{{ "{:,.2f}".format(r.avg_payment) }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;color:#fbbf24;">₹{{ "{:,.0f}".format(r.max_payment) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- QUERY 3 -->
+<div class="query-card">
+  <div class="query-card-header">
+    <span class="query-num">3</span>
+    <div>
+      <div class="query-title">Top 3 Trainers by Active Members — Subquery + LIMIT</div>
+      <div class="query-desc">Derived subquery in FROM · INNER JOIN · COUNT · GROUP BY · LIMIT 3</div>
+    </div>
+  </div>
+  <div style="padding:14px 20px;background:var(--dark);border-bottom:1px solid var(--border);">
+    <code style="font-size:0.75rem;color:#7dd3fc;white-space:pre-wrap;">SELECT t.trainer_id, t.name, t.specialty, t.salary, mc.total_members
+FROM Trainer t INNER JOIN (
+    SELECT trainer_id, COUNT(*) AS total_members FROM Member WHERE status='Active' GROUP BY trainer_id
+) AS mc ON t.trainer_id=mc.trainer_id ORDER BY mc.total_members DESC LIMIT 3;</code>
+  </div>
+  <div class="row g-3 p-3">
+    {% for r in q3 %}
+    <div class="col-md-4">
+      <div style="background:var(--dark3);border-radius:10px;padding:16px;border:1px solid var(--border);position:relative;">
+        <div style="position:absolute;top:12px;right:12px;font-family:'Bebas Neue';font-size:2rem;color:rgba(255,255,255,0.05);">{{ loop.index }}</div>
+        <div style="font-family:'Bebas Neue';font-size:2rem;color:{% if loop.index==1 %}#fbbf24{% elif loop.index==2 %}#aaa{% else %}#b45309{% endif %};">
+          #{{ loop.index }}
+        </div>
+        <div style="font-weight:700;color:#fff;font-size:0.95rem;">{{ r.trainer_name }}</div>
+        <div style="font-size:0.78rem;color:var(--primary);margin-bottom:10px;">{{ r.specialty }}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">
+          <i class="bi bi-people-fill me-1"></i>{{ r.total_members }} active members<br>
+          <i class="bi bi-currency-rupee me-1"></i>₹{{ "{:,.0f}".format(r.salary) }}/month
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- QUERY 4 -->
+<div class="query-card">
+  <div class="query-card-header">
+    <span class="query-num">4</span>
+    <div>
+      <div class="query-title">Premium Members — Above Average Plan Price (Subquery in WHERE)</div>
+      <div class="query-desc">Subquery in WHERE · AVG aggregate · INNER JOIN</div>
+    </div>
+  </div>
+  <div style="padding:14px 20px;background:var(--dark);border-bottom:1px solid var(--border);">
+    <code style="font-size:0.75rem;color:#7dd3fc;white-space:pre-wrap;">SELECT m.name, m.email, m.status, p.plan_name, p.price AS plan_price
+FROM Member m INNER JOIN Plan p ON m.plan_id=p.plan_id
+WHERE p.price > (SELECT AVG(price) FROM Plan) ORDER BY p.price DESC;</code>
+  </div>
+  <div class="scrollable-table">
+    <table style="color:var(--text);width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          {% for h in ['Member','Email','Status','Plan','Price'] %}
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">{{ h }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in q4 %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 16px;font-weight:600;font-size:0.85rem;">{{ r.member_name }}</td>
+          <td style="padding:10px 16px;font-size:0.78rem;color:var(--muted);">{{ r.email or '—' }}</td>
+          <td style="padding:10px 16px;"><span class="status-badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+          <td style="padding:10px 16px;font-size:0.82rem;">{{ r.plan_name }}</td>
+          <td style="padding:10px 16px;font-size:0.9rem;color:var(--primary);font-weight:600;">₹{{ "{:,.0f}".format(r.plan_price) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- QUERY 5 -->
+<div class="query-card">
+  <div class="query-card-header">
+    <span class="query-num">5</span>
+    <div>
+      <div class="query-title">Class Attendance Report — LEFT JOIN + HAVING</div>
+      <div class="query-desc">LEFT JOIN · COUNT · AVG · ROUND · GROUP BY · HAVING · ORDER BY</div>
+    </div>
+  </div>
+  <div style="padding:14px 20px;background:var(--dark);border-bottom:1px solid var(--border);">
+    <code style="font-size:0.75rem;color:#7dd3fc;white-space:pre-wrap;">SELECT c.class_id, c.class_name, t.name AS trainer, c.capacity,
+       COUNT(e.enrollment_id) AS enrolled, ROUND(AVG(e.attendance),1) AS avg_attendance,
+       ROUND(COUNT(e.enrollment_id)*100.0/c.capacity,1) AS occupancy_pct
+FROM Class c INNER JOIN Trainer t ON c.trainer_id=t.trainer_id
+LEFT JOIN Enrollment e ON c.class_id=e.class_id
+GROUP BY c.class_id HAVING COUNT(e.enrollment_id)>0 ORDER BY avg_attendance DESC;</code>
+  </div>
+  <div class="scrollable-table">
+    <table style="color:var(--text);width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          {% for h in ['Class','Trainer','Capacity','Enrolled','Avg Attendance','Occupancy %'] %}
+          <th style="background:var(--dark3);color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:2px;padding:10px 16px;border-bottom:1px solid var(--border);">{{ h }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in q5 %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 16px;font-weight:600;font-size:0.85rem;">{{ r.class_name }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;color:var(--muted);">{{ r.trainer_name }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;text-align:center;">{{ r.capacity }}</td>
+          <td style="padding:10px 16px;font-size:0.82rem;text-align:center;">{{ r.enrolled_members }}</td>
+          <td style="padding:10px 16px;font-size:0.9rem;color:#2dd4bf;font-weight:600;">{{ r.avg_attendance }}</td>
+          <td style="padding:10px 16px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;background:var(--dark3);border-radius:4px;height:6px;overflow:hidden;">
+                <div style="width:{{ r.occupancy_pct }}%;background:{% if r.occupancy_pct > 80 %}#f87171{% elif r.occupancy_pct > 50 %}#fbbf24{% else %}#2dd4bf{% endif %};height:100%;border-radius:4px;"></div>
+              </div>
+              <span style="font-size:0.8rem;color:var(--muted);width:40px;">{{ r.occupancy_pct }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TRIGGER INFO -->
+<div class="query-card">
+  <div class="query-card-header">
+    <span class="query-num" style="background:var(--green);"><i class="bi bi-lightning-fill" style="font-size:0.9rem;"></i></span>
+    <div>
+      <div class="query-title">Trigger: trg_activate_member_on_payment</div>
+      <div class="query-desc">AFTER INSERT ON Payment — Auto-activates member when payment is Completed</div>
+    </div>
+  </div>
+  <div style="padding:16px 20px;">
+    <code style="display:block;font-size:0.78rem;color:#7dd3fc;white-space:pre-wrap;line-height:1.7;background:var(--dark);padding:16px;border-radius:8px;">CREATE TRIGGER trg_activate_member_on_payment
+AFTER INSERT ON Payment
+FOR EACH ROW
+BEGIN
+    UPDATE Member SET status = 'Active'
+    WHERE member_id = NEW.member_id
+      AND NEW.status = 'Completed'
+      AND status != 'Active';
+END;</code>
+    <div style="margin-top:12px;font-size:0.82rem;color:var(--muted);">
+      <i class="bi bi-info-circle me-2" style="color:#60a5fa;"></i>
+      This trigger fires automatically every time you record a <strong style="color:#2dd4bf;">Completed</strong> payment.
+      It removes the need for manual status updates — try it by adding a payment for an Expired member!
+    </div>
+  </div>
+</div>
+{% endblock %}

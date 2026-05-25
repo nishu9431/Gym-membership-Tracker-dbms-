@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Enrollments – GymPro{% endblock %}
+{% block page_title %}Enrollments{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2 class="section-title">Class Enrollments</h2>
+  <a href="{{ url_for('add_enrollment') }}" class="btn-primary-custom"><i class="bi bi-journal-plus me-2"></i>Enroll Member</a>
+</div>
+<div class="table-dark-custom scrollable-table">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Member</th><th>Class</th><th>Enrolled On</th><th>Attendance</th></tr>
+    </thead>
+    <tbody>
+      {% for e in enrollments %}
+      <tr>
+        <td style="color:var(--muted)">{{ e.enrollment_id }}</td>
+        <td>
+          <span class="member-avatar" style="width:28px;height:28px;font-size:0.7rem;">{{ e.member_name[0] }}</span>
+          {{ e.member_name }}
+        </td>
+        <td style="font-weight:600;color:#fff;">{{ e.class_name }}</td>
+        <td style="font-size:0.82rem;color:var(--muted);">{{ e.enroll_date }}</td>
+        <td>
+          <span class="status-badge" style="background:rgba(45,212,191,0.1);color:#2dd4bf;border:1px solid rgba(45,212,191,0.2);">
+            {{ e.attendance }} sessions
+          </span>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px;">No enrollments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

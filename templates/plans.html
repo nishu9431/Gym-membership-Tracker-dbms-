@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Plans – GymPro{% endblock %}
+{% block page_title %}Subscription Plans{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2 class="section-title">Membership Plans</h2>
+  <a href="{{ url_for('add_plan') }}" class="btn-primary-custom"><i class="bi bi-plus-circle-fill me-2"></i>Add Plan</a>
+</div>
+<div class="row g-3">
+  {% set plan_colors = ['#E8390E','#FF6B35','#fbbf24','#2dd4bf'] %}
+  {% for p in plans %}
+  <div class="col-md-6 col-lg-3">
+    <div class="stat-card" style="border-top:3px solid {{ plan_colors[loop.index0 % 4] }};">
+      <div style="font-family:'Bebas Neue';font-size:2.5rem;color:{{ plan_colors[loop.index0 % 4] }};line-height:1;">
+        ₹{{ "{:,.0f}".format(p.price) }}
+      </div>
+      <div style="font-weight:700;font-size:1rem;color:#fff;margin:6px 0 4px;">{{ p.plan_name }}</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">{{ p.description or '' }}</div>
+      <div style="font-size:0.8rem;margin-bottom:14px;">
+        <span class="status-badge" style="background:rgba(255,255,255,0.05);color:#aaa;border:1px solid var(--border);">
+          <i class="bi bi-clock me-1"></i>{{ p.duration_months }} month{{ 's' if p.duration_months > 1 }}
+        </span>
+        <span class="status-badge ms-2" style="background:rgba(255,255,255,0.05);color:#aaa;border:1px solid var(--border);">
+          <i class="bi bi-people me-1"></i>{{ p.member_count }} members
+        </span>
+      </div>
+      <form method="post" action="{{ url_for('delete_plan', id=p.plan_id) }}"
+            onsubmit="return confirm('Delete this plan?')">
+        <button type="submit" class="btn-sm-icon btn-sm-danger" style="font-size:0.75rem;">
+          <i class="bi bi-trash"></i> Delete
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

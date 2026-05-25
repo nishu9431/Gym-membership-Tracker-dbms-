@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Payments – GymPro{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2 class="section-title">Payment Records</h2>
+  <a href="{{ url_for('add_payment') }}" class="btn-primary-custom"><i class="bi bi-credit-card-fill me-2"></i>Record Payment</a>
+</div>
+<div class="table-dark-custom scrollable-table">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Member</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for p in payments %}
+      <tr>
+        <td style="color:var(--muted)">{{ p.payment_id }}</td>
+        <td>
+          <span class="member-avatar" style="width:28px;height:28px;font-size:0.7rem;">{{ p.member_name[0] }}</span>
+          {{ p.member_name }}
+        </td>
+        <td style="font-family:'Bebas Neue';font-size:1.1rem;color:var(--primary);">₹{{ "{:,.2f}".format(p.amount) }}</td>
+        <td>
+          <span class="status-badge" style="background:rgba(255,255,255,0.05);color:#aaa;border:1px solid var(--border);">
+            {% if p.method == 'UPI' %}<i class="bi bi-phone me-1"></i>
+            {% elif p.method == 'Card' %}<i class="bi bi-credit-card me-1"></i>
+            {% elif p.method == 'Cash' %}<i class="bi bi-cash me-1"></i>
+            {% else %}<i class="bi bi-bank me-1"></i>{% endif %}
+            {{ p.method }}
+          </span>
+        </td>
+        <td style="font-size:0.82rem;color:var(--muted);">{{ p.pay_date }}</td>
+        <td><span class="status-badge badge-{{ p.status|lower }}">{{ p.status }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px;">No payments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

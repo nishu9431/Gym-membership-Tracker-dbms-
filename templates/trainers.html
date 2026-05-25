@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Trainers – GymPro{% endblock %}
+{% block page_title %}Trainers{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2 class="section-title">Fitness Trainers</h2>
+  <a href="{{ url_for('add_trainer') }}" class="btn-primary-custom"><i class="bi bi-person-plus-fill me-2"></i>Add Trainer</a>
+</div>
+<div class="row g-3">
+  {% for t in trainers %}
+  <div class="col-md-6 col-lg-4">
+    <div class="stat-card">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <span class="member-avatar" style="width:44px;height:44px;font-size:1rem;">{{ t.name[0] }}</span>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem;color:#fff;">{{ t.name }}</div>
+          <div style="font-size:0.78rem;color:var(--primary);">{{ t.specialty }}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.78rem;color:var(--muted);margin-bottom:14px;">
+        <div><i class="bi bi-telephone me-1"></i>{{ t.phone }}</div>
+        <div><i class="bi bi-envelope me-1"></i>{{ t.email or '—' }}</div>
+        <div><i class="bi bi-calendar3 me-1"></i>{{ t.hire_date }}</div>
+        <div><i class="bi bi-currency-rupee me-1"></i>{{ "{:,.0f}".format(t.salary) }}/mo</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="status-badge" style="background:rgba(139,92,246,0.15);color:#a78bfa;border:1px solid rgba(139,92,246,0.3);">
+          {{ t.member_count }} Members
+        </span>
+        <div style="display:flex;gap:6px;">
+          <a href="{{ url_for('edit_trainer', id=t.trainer_id) }}" class="btn-sm-icon btn-sm-edit"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{{ url_for('delete_trainer', id=t.trainer_id) }}"
+                onsubmit="return confirm('Delete trainer?')">
+            <button type="submit" class="btn-sm-icon btn-sm-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

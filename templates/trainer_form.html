@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if trainer else 'Add' }} Trainer – GymPro{% endblock %}
+{% block page_title %}{{ 'Edit Trainer' if trainer else 'New Trainer' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="form-card">
+      <h2 class="section-title mb-4">{{ 'Update Trainer' if trainer else 'Add New Trainer' }}</h2>
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" required value="{{ trainer.name if trainer else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Specialty *</label>
+            <input type="text" name="specialty" class="form-control" required value="{{ trainer.specialty if trainer else '' }}" placeholder="e.g. Yoga & Meditation">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone *</label>
+            <input type="text" name="phone" class="form-control" required value="{{ trainer.phone if trainer else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ trainer.email if trainer else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Hire Date *</label>
+            <input type="date" name="hire_date" class="form-control" required value="{{ trainer.hire_date if trainer else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Monthly Salary (₹) *</label>
+            <input type="number" name="salary" class="form-control" required min="1" value="{{ trainer.salary if trainer else '' }}">
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button type="submit" class="btn-primary-custom"><i class="bi bi-check-circle-fill me-2"></i>{{ 'Update' if trainer else 'Add Trainer' }}</button>
+          <a href="{{ url_for('trainers') }}" class="btn-sm-icon" style="padding:10px 20px;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
