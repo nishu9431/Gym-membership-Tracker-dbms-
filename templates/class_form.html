@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Add Class – GymPro{% endblock %}
+{% block page_title %}New Class{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="form-card">
+      <h2 class="section-title mb-4">Schedule New Class</h2>
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Class Name *</label>
+            <input type="text" name="class_name" class="form-control" required placeholder="e.g. Morning Yoga">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Trainer *</label>
+            <select name="trainer_id" class="form-select" required>
+              <option value="">— Select Trainer —</option>
+              {% for t in trainers %}
+              <option value="{{ t.trainer_id }}">{{ t.name }} – {{ t.specialty }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Schedule *</label>
+            <input type="text" name="schedule" class="form-control" required placeholder="e.g. Mon-Wed-Fri 06:00 AM">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Capacity *</label>
+            <input type="number" name="capacity" class="form-control" required min="1" placeholder="20">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" placeholder="e.g. Studio A">
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button type="submit" class="btn-primary-custom"><i class="bi bi-check-circle-fill me-2"></i>Add Class</button>
+          <a href="{{ url_for('classes') }}" class="btn-sm-icon" style="padding:10px 20px;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

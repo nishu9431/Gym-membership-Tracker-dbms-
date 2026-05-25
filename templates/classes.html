@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Classes – GymPro{% endblock %}
+{% block page_title %}Fitness Classes{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h2 class="section-title">All Classes</h2>
+  <a href="{{ url_for('add_class') }}" class="btn-primary-custom"><i class="bi bi-calendar-plus-fill me-2"></i>Add Class</a>
+</div>
+<div class="table-dark-custom scrollable-table">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Class Name</th><th>Trainer</th><th>Schedule</th><th>Location</th><th>Capacity</th><th>Enrolled</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for c in classes %}
+      <tr>
+        <td style="color:var(--muted)">{{ c.class_id }}</td>
+        <td style="font-weight:600;color:#fff;">{{ c.class_name }}</td>
+        <td style="font-size:0.82rem;">{{ c.trainer_name }}</td>
+        <td style="font-size:0.78rem;color:var(--muted);">{{ c.schedule }}</td>
+        <td style="font-size:0.82rem;">{{ c.location or '—' }}</td>
+        <td>{{ c.capacity }}</td>
+        <td>
+          <span class="status-badge" style="background:rgba(99,102,241,0.15);color:#818cf8;border:1px solid rgba(99,102,241,0.3);">{{ c.enrolled }}/{{ c.capacity }}</span>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('delete_class', id=c.class_id) }}"
+                onsubmit="return confirm('Delete class?')">
+            <button type="submit" class="btn-sm-icon btn-sm-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:40px;">No classes found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
